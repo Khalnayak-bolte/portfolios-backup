@@ -1,0 +1,291 @@
+/* Updated src/index.css — merged improvements for Latest Portfolio 3
+   - Preserves your originals
+   - Adds neon helpers (.neon-hover, .shadow-neon, .bg-glass)
+   - Adds scroll-padding-top to match fixed navbar
+   - Adds small mobile performance hints and variables
+   - Keeps accessibility reduced-motion rules
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === GLOBAL VARS & TRANSITIONS === */
+:root {
+  --anim-ease: cubic-bezier(.2,.9,.2,1);
+  --neon-cyan: #00fff9;
+  --neon-magenta: #ff00ff;
+  --glass: rgba(255,255,255,0.03);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* ensure anchors account for fixed navbar (adjust if navbar height changes) */
+  scroll-padding-top: 72px;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Smooth color/transform transitions globally */
+* {
+  transition: color .28s var(--anim-ease),
+              background-color .28s var(--anim-ease),
+              box-shadow .28s var(--anim-ease),
+              transform .18s var(--anim-ease);
+}
+
+/* Force dark mode support */
+.dark {
+  color-scheme: dark;
+}
+
+/* === Section Layout === */
+section {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6rem 1rem;
+  position: relative;
+}
+
+/* === Headings === */
+h2 {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* === Neon Text & Glow === */
+.neon-text {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-magenta);
+}
+
+/* Unified neon hover helper (used across components) */
+.neon-hover:hover {
+  text-shadow: 0 0 10px var(--neon-cyan), 0 0 18px rgba(120,0,255,0.35);
+  transform: translateY(-1px);
+}
+
+/* === Neon wrapper + button (unified) === */
+.neon-wrapper {
+  display: inline-block;
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan));
+  box-shadow: 0 0 12px rgba(0, 255, 255, 0.6),
+              0 0 18px rgba(255, 0, 255, 0.6);
+  transition: box-shadow 0.3s var(--anim-ease), transform 0.25s var(--anim-ease);
+}
+.neon-wrapper:hover { transform: scale(1.06); }
+
+.neon-btn {
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  transition: transform .12s var(--anim-ease), box-shadow .12s var(--anim-ease);
+}
+.neon-btn:active { transform: scale(.98); }
+
+/* small variant: icon buttons (square) */
+.neon-btn.p-3 { padding: 0.6rem; width: 3rem; height: 3rem; border-radius: 0.75rem; }
+
+/* subtle neon shadow utility */
+.shadow-neon { box-shadow: 0 6px 24px rgba(0,255,255,0.04), 0 0 12px rgba(0,255,255,0.06); }
+
+/* small glass card background helper */
+.bg-glass { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(6px); }
+
+/* === Buttons (legacy kept for compatibility) === */
+.btn-glow {
+  background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan));
+  color: #000;
+  font-weight: bold;
+  border-radius: 10px;
+  padding: 0.75rem 2rem;
+  box-shadow: 0 0 20px var(--neon-magenta);
+  transition: all 0.3s ease;
+}
+.btn-glow:hover { box-shadow: 0 0 30px var(--neon-cyan); transform: scale(1.05); }
+
+/* pulse glow helper */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 25px var(--neon-magenta), 0 0 50px var(--neon-cyan); }
+  50% { box-shadow: 0 0 40px var(--neon-cyan), 0 0 80px var(--neon-magenta); }
+}
+.animate-pulse-glow { animation: pulse-glow 3s infinite ease-in-out; }
+
+/* === NAVBAR PROTECTION: prevent global UL rules breaking nav === */
+nav ul { display: flex !important; list-style: none !important; margin: 0 !important; padding: 0 !important; gap: 1.5rem !important; align-items: center !important; }
+
+/* === NAV LINK UNDERLINE ANIMATION === */
+.nav-link { position: relative; padding-bottom: 6px; display: inline-block; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px; height: 3px;
+  background: linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta));
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform .28s var(--anim-ease); border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0,255,249,0.06), 0 0 18px rgba(255,0,255,0.06);
+}
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+
+/* === TILT / CARD HOVER === */
+.tilt-card { transform-origin: center; transition: transform .28s var(--anim-ease), box-shadow .28s var(--anim-ease); will-change: transform; }
+.tilt-card:hover { transform: translateY(-8px) rotateX(2deg) rotateY(-2deg); box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 6px 18px rgba(0,255,249,0.06); }
+
+/* === PARALLAX TARGET === */
+.parallax { transform: translateZ(0); transition: transform 0.5s var(--anim-ease); will-change: transform; }
+
+/* === SKILLS: progress bars === */
+.skill-bar { height: 10px; background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); border-radius: 999px; overflow: hidden; }
+.skill-fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--neon-cyan),var(--neon-magenta)); border-radius: 999px; box-shadow: 0 6px 24px rgba(0,255,249,0.08); transition: width 900ms cubic-bezier(.2,.9,.2,1); }
+
+/* === FLOATY ICONS === */
+.floaty { animation: floaty 4s ease-in-out infinite; }
+@keyframes floaty { 0% { transform: translateY(0); } 50% { transform: translateY(-6px); } 100% { transform: translateY(0); } }
+
+/* === NAVBAR SAFETY OVERRIDES ===
+   Ensure navbar is fixed, transparent, and always on top.
+*/
+nav[aria-label="Primary navigation"], nav {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; height: 72px !important; z-index: 99999 !important;
+  background-color: transparent !important; box-shadow: none !important; backdrop-filter: blur(6px) !important; border-bottom: 1px solid rgba(255,255,255,0.03) !important;
+}
+
+/* Ensure main content clears the navbar */
+main, .main { padding-top: 72px !important; }
+
+/* HERO NAME (centered, not overlay). Kept transitions for micro animations */
+#hero-name { transition: opacity 220ms ease, transform 220ms ease; z-index: 1; }
+
+/* Small screens spacing */
+@media (max-width: 640px) {
+  nav[aria-label="Primary navigation"] { height: 64px !important; }
+  main { padding-top: 64px !important; }
+}
+
+/* Performance tip: reduce particle count on small devices */
+@media (max-width: 480px) {
+  :root { --motion-particles: 30; }
+}
+
+.neon-underline {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.neon-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background-color: #00eaff;
+  box-shadow: 0 0 10px #00eaff;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.neon-underline:hover::after {
+  transform: scaleX(1);
+}
+/* NAVBAR baseline & glass */
+nav[aria-label="Primary navigation"] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+}
+
+/* Neon underline: subtle underline with glow, not full text neon */
+.neon-underline {
+  position: relative;
+  color: inherit;
+  padding-bottom: 4px;
+  display: inline-block;
+}
+
+.neon-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--neon-cyan, #00fff9), var(--neon-magenta, #7a00ff));
+  box-shadow: 0 0 10px rgba(0,255,249,0.12), 0 0 20px rgba(122,0,255,0.08);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 240ms ease;
+  border-radius: 3px;
+}
+
+.neon-underline:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Make the header area not block content: ensure main has top padding */
+main, .main {
+  padding-top: 72px; /* Adjust if you change nav height */
+}
+
+/* Improve nav mobile buttons visual */
+nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure the glass panel is visible in light mode without losing contrast */
+.bg-white\/6 {
+  background-color: rgba(255,255,255,0.06) !important;
+}
+.dark .bg-white\/6 {
+  background-color: rgba(0,0,0,0.06) !important;
+}
+
+/* Slight spacing tweaks for desktop nav items */
+@media (min-width: 768px) {
+  nav ul { gap: 1.25rem; }
+}
+
+/* Keep neon-text effect for logo only (if desired) */
+.neon-text {
+  color: var(--neon-cyan, #00fff9);
+  text-shadow: 0 0 8px var(--neon-cyan, #00fff9), 0 0 18px rgba(122,0,255,0.18);
+}
+
+/* Ensure mobile dropdown blends in */
+@media (max-width: 767px) {
+  nav[aria-label="Primary navigation"] .backdrop-blur-lg { backdrop-filter: blur(6px); }
+}
